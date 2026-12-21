@@ -19,3 +19,12 @@
 - 試験問題の著作権はIPAに帰属します。
 
 他のアプリ一覧: https://kurimob-cmd.github.io/
+
+## 他の資格試験クイズ
+
+- [基本情報技術者試験 過去問クイズ（科目A・無料・解説付き）](https://kurimob-cmd.github.io/KihonJohoQuiz/)
+- [ITパスポート 過去問クイズ（無料・解説付き）](https://kurimob-cmd.github.io/ITPassportQuiz/)
+- [FP3級・FP2級 過去問クイズ（無料・解説付き）](https://kurimob-cmd.github.io/FPQuiz/)
+- [第二種電気工事士 学科試験 過去問クイズ（無料・解説付き）](https://kurimob-cmd.github.io/DenkiKojiQuiz/)
+- [介護福祉士国家試験 過去問クイズ（無料・解説付き）](https://kurimob-cmd.github.io/KaigoFukushiQuiz/)
+- [情報セキュリティマネジメント試験（SG）過去問クイズ（無料・解説付き）](https://kurimob-cmd.github.io/SgQuiz/)
