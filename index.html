@@ -112,6 +112,12 @@ button,input,select,textarea{min-height:44px}
 *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
 .row label{font-size:14px;font-weight:bold;color:#3d5064}
+.related{width:min(96vw,640px);background:#fff;border-radius:14px;padding:18px 20px;margin-top:16px;line-height:1.8;font-size:15px;box-shadow:0 4px 18px #0001}
+.related h2{font-size:18px;margin:0 0 8px}
+.related ul{list-style:none;padding:0;margin:0}
+.related li{margin:4px 0}
+.related a{display:flex;align-items:center;min-height:44px;padding:6px 10px;border-radius:10px;color:#1d4470;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.related a:hover{background:#eef2f7}
 </style>
 </head>
 <body>
@@ -152,6 +158,18 @@ button,input,select,textarea{min-height:44px}
 <h2>よくある質問</h2>
 <details><summary>応用情報技術者試験の過去問は無料で解けますか？</summary><p>はい。このページではIPAが公開した応用情報技術者試験・午前の過去問47問を、登録不要・無料で解けます。</p></details><details><summary>解説は付いていますか？</summary><p>全問に独自解説と出典（年度・期・問番号）を付けています。選択肢の順序は毎回シャッフルされます。</p></details><details><summary>午前対策としてどう使えばいいですか？</summary><p>分野（テクノロジ系・マネジメント系・ストラテジ系）を選んで10〜30問ずつ解き、間違えた問題は忘却曲線に沿った復習モードで繰り返すのがおすすめです。計算問題には右下の電卓が使えます。</p></details><details><summary>問題の出典はどこですか？</summary><p>独立行政法人情報処理推進機構（IPA）が公開した令和6年度秋期・応用情報技術者試験午前問題です。各問に出典を明記し、選択肢順序のシャッフルと表記の整形という改変を行っています。解説は本サイト独自のもので、IPAとは関係のない非公式アプリです。</p></details>
 </section>
+<nav class="related" aria-labelledby="related-h">
+<h2 id="related-h">他の資格試験クイズ</h2>
+<ul>
+<li><a href="https://kurimob-cmd.github.io/KihonJohoQuiz/">基本情報技術者試験 過去問クイズ（科目A・無料・解説付き）</a></li>
+<li><a href="https://kurimob-cmd.github.io/ITPassportQuiz/">ITパスポート 過去問クイズ（無料・解説付き）</a></li>
+<li><a href="https://kurimob-cmd.github.io/FPQuiz/">FP3級・FP2級 過去問クイズ（無料・解説付き）</a></li>
+<li><a href="https://kurimob-cmd.github.io/DenkiKojiQuiz/">第二種電気工事士 学科試験 過去問クイズ（無料・解説付き）</a></li>
+<li><a href="https://kurimob-cmd.github.io/KaigoFukushiQuiz/">介護福祉士国家試験 過去問クイズ（無料・解説付き）</a></li>
+<li><a href="https://kurimob-cmd.github.io/SgQuiz/">情報セキュリティマネジメント試験（SG）過去問クイズ（無料・解説付き）</a></li>
+<li><a href="https://kurimob-cmd.github.io/">無料アプリ・資格クイズ一覧（全アプリ）</a></li>
+</ul>
+</nav>
 <footer>過去問はIPA公開問題より（出典各問明記・選択肢シャッフル等の改変あり）／解説は独自作成 · ブラウザだけ・登録不要・無料</footer>
 <div style="text-align:center;padding:2px 12px 16px"><a href="https://github.com/kurimob-cmd/OyoJohoQuiz" target="_blank" rel="noopener" aria-label="GitHubリポジトリ（新しいタブで開く）" style="display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 10px;font-size:13px;line-height:1.4">GitHub: kurimob-cmd/OyoJohoQuiz</a></div>
 <button id="calcBtn" aria-expanded="false" aria-controls="calc">🧮 電卓</button>
