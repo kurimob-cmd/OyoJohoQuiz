@@ -28,3 +28,8 @@
 - [第二種電気工事士 学科試験 過去問クイズ（無料・解説付き）](https://kurimob-cmd.github.io/DenkiKojiQuiz/)
 - [介護福祉士国家試験 過去問クイズ（無料・解説付き）](https://kurimob-cmd.github.io/KaigoFukushiQuiz/)
 - [情報セキュリティマネジメント試験（SG）過去問クイズ（無料・解説付き）](https://kurimob-cmd.github.io/SgQuiz/)
+
+
+## PWA
+
+ブラウザのメニューから「ホーム画面に追加」すると、アプリのように起動できます。一度開けばオフラインでも使えます。記録は端末の中だけに保存されます。
