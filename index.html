@@ -129,6 +129,10 @@ button,input,select,textarea{min-height:44px}
 <link rel="apple-touch-icon" href="./icon.svg">
 <style>
 #recPanel{margin-top:14px}
+.accSummary{margin-top:10px;font-size:14.5px;line-height:1.6}
+.accSummary b{font-size:17px}
+.accCats{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.accCat{border:1px solid #0003;border-radius:999px;padding:3px 9px;font-size:13px;background:#fff}
 .recBar{position:sticky;top:8px;z-index:5;display:flex;align-items:center;gap:10px;background:#fff;padding:8px 0;box-shadow:0 6px 12px -8px #0006}
 .recBar b{font-size:16px}
 .recRow{height:68px;display:flex;flex-direction:column;justify-content:center;gap:2px;border-bottom:1px solid #d5e0ec;padding:6px 2px;overflow:hidden}
@@ -153,6 +157,7 @@ button,input,select,textarea{min-height:44px}
 <button class="sub2" id="reviewBtn">🔁 復習</button><button class="sub2" id="recBtn">📋 記録</button>
 </div>
 <div id="score"></div>
+<div id="accSummary" class="accSummary" aria-live="polite"></div>
 <div id="quiz" style="display:none">
 <div class="meta"><span class="tag" id="qcat"></span><span class="tag calc" id="qcalc" style="display:none">🧮 計算問題</span><span class="tag" id="qnum"></span></div>
 <div id="q"></div>
@@ -164,6 +169,7 @@ button,input,select,textarea{min-height:44px}
 <div id="result" style="display:none" aria-live="polite"></div>
 <section id="recPanel" style="display:none" aria-label="学習記録">
 <div class="recBar"><button class="sub2" id="recBack">← 戻る</button><b id="recTitle">学習記録</b></div>
+<div id="recAcc" class="accSummary" aria-live="polite"></div>
 <div id="recList"></div>
 <nav class="recPager" aria-label="学習記録ページ送り"><button class="sub2" id="recPrev">← 新しい</button><span id="recRange" aria-live="polite"></span><button class="sub2" id="recNext">古い →</button></nav>
 </section>
@@ -215,11 +221,16 @@ try{srs=JSON.parse(localStorage.getItem(LSKEY)||"{}");}catch(e){}
 function saveSrs(){try{localStorage.setItem(LSKEY,JSON.stringify(srs));}catch(e){}}
 function dueCount(){const now=Date.now();return Q.filter((q,i)=>srs[i]&&srs[i].due<=now).length;}
 function updateReviewBtn(){document.getElementById("reviewBtn").textContent="🔁 復習（"+dueCount()+"問）";}
+/* 累計正答率: 解答数n・正解数cを問題ごとに記録（旧記録はこれから数える） */
+function accStats(){let n=0,c=0,learned=0;const cats={};Object.keys(srs).forEach(k=>{const s=srs[k];if(!Q[k])return;learned++;if(!s.n)return;n+=s.n;c+=s.c||0;const cat=Q[k][0];cats[cat]=cats[cat]||{n:0,c:0};cats[cat].n+=s.n;cats[cat].c+=s.c||0;});return{n:n,c:c,learned:learned,cats:cats};}
+function accText(st){if(st.n)return "正答率 "+Math.round(st.c/st.n*100)+"%（"+st.c+" / "+st.n+"問）";return st.learned?"正答率はこれから記録します":"正答率はまだありません。問題を解くとここに出ます。";}
+function updateAcc(){const el=document.getElementById("accSummary");if(!el)return;const st=accStats();el.textContent="";const b=document.createElement("b");b.textContent=accText(st);el.appendChild(b);if(st.learned)el.appendChild(document.createTextNode(" ・ 学習済み "+st.learned+"問"));}
 function record(qi,ok){
 const cur=srs[qi]||{box:-1,due:0};
 cur.box=ok?Math.min(INTERVALS.length-1,cur.box+1):0;
 cur.due=Date.now()+INTERVALS[cur.box]*86400000;
-srs[qi]=cur;saveSrs();updateReviewBtn();
+cur.n=(cur.n||0)+1;cur.c=(cur.c||0)+(ok?1:0);
+  srs[qi]=cur;saveSrs();updateReviewBtn();updateAcc();
 }
 const $=id=>document.getElementById(id);
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
@@ -287,7 +298,7 @@ $("score").textContent="";
 $("startBtn").onclick=()=>start(+$("count").value);
 $("oneBtn").onclick=()=>start(1);
 $("reviewBtn").onclick=()=>start(20,true);
-updateReviewBtn();
+updateReviewBtn();updateAcc();
 /* calculator */
 let expr="";
 const keys=["C","(",")","÷","7","8","9","×","4","5","6","−","1","2","3","+","0",".","⌫","="];
@@ -329,10 +340,17 @@ function recCalc(){
   const bar=rp.querySelector(".recBar").offsetHeight+16;
   const pager=rp.querySelector(".recPager").offsetHeight+10;
   const top=Math.max(0,rp.getBoundingClientRect().top);
-  const avail=(window.visualViewport?visualViewport.height:innerHeight)-top-bar-pager-110;
+  const avail=(window.visualViewport?visualViewport.height:innerHeight)-top-bar-pager-($("recAcc")?($("recAcc").offsetHeight+10):0)-110;
   recSize=Math.max(3,Math.min(20,Math.floor(avail/68)||3));
 }
 function recRender(){
+  const st=accStats(),ra=$("recAcc");ra.textContent="";
+  const b=document.createElement("b");b.textContent="累計"+accText(st);ra.appendChild(b);
+  const cats=Object.keys(st.cats).sort((a,b2)=>st.cats[b2].n-st.cats[a].n);
+  if(cats.length){const w=document.createElement("div");w.className="accCats";
+    cats.forEach(cat=>{const s=st.cats[cat],sp=document.createElement("span");sp.className="accCat";
+      sp.textContent=cat+" "+Math.round(s.c/s.n*100)+"%（"+s.c+"/"+s.n+"）";w.appendChild(sp);});
+    ra.appendChild(w);}
   recCalc();
   const pages=Math.max(1,Math.ceil(recItems.length/recSize));
   recPage=Math.max(0,Math.min(recPage,pages-1));
@@ -343,7 +361,7 @@ function recRender(){
     const q=document.createElement("div");q.className="recQ";q.textContent=it.q;
     const m=document.createElement("div");m.className="recMeta";
     const due=it.due<=Date.now()?"復習どき":"次回 "+new Date(it.due).toLocaleDateString("ja-JP",{month:"numeric",day:"numeric"});
-    m.textContent=it.cat+" ・ 箱"+(it.box+1)+" ・ "+due;
+    m.textContent=it.cat+" ・ 箱"+(it.box+1)+" ・ "+due+(it.n?" ・ 正答 "+it.c+"/"+it.n:"");
     d.append(q,m);list.appendChild(d);
   });
   $("recTitle").textContent="学習記録（"+recItems.length+"問）";
@@ -351,7 +369,7 @@ function recRender(){
   $("recPrev").disabled=recPage<=0;$("recNext").disabled=recPage>=pages-1;
 }
 function recOpen(){
-  recItems=Object.keys(srs).map(k=>({i:+k,box:srs[k].box,due:srs[k].due,cat:Q[k][0],q:Q[k][2]}))
+  recItems=Object.keys(srs).map(k=>({i:+k,box:srs[k].box,due:srs[k].due,n:srs[k].n||0,c:srs[k].c||0,cat:Q[k][0],q:Q[k][2]}))
     .filter(x=>Q[x.i]).sort((a,b)=>a.due-b.due);
   recPage=0;$("quiz").style.display="none";$("result").style.display="none";$("score").textContent="";
   rp.style.display="block";window.scrollTo({top:rp.getBoundingClientRect().top+scrollY-8});requestAnimationFrame(recRender);
@@ -367,5 +385,95 @@ let rz;addEventListener("resize",()=>{if(rp.style.display==="none")return;clearT
 if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
 if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(()=>{})}
 </script>
+
+<!-- revisit-bar: 連続日数・復習期限・ホーム画面追加案内 -->
+<style>
+.revisitBar{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;align-items:center;margin:10px auto;max-width:640px;padding:8px 12px;border:1px solid #d97706;border-radius:12px;background:#fef3c7;color:#78350f;font-size:14.5px;line-height:1.5;text-align:center}
+.revisitBar b{font-size:16px}
+.homeBanner{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:10px auto;max-width:640px;padding:10px 12px;border:1px solid #059669;border-radius:12px;background:#ecfdf5;color:#064e3b;font-size:14px;line-height:1.55;text-align:center}
+.homeBanner button{min-height:44px;min-width:44px;padding:8px 14px;border-radius:10px;border:1px solid #065f46;background:#065f46;color:#fff;font-size:14px;cursor:pointer}
+.homeBanner button.homeClose{background:#fff;color:#065f46}
+@media (prefers-reduced-motion:reduce){.revisitBar,.homeBanner{transition:none;animation:none}}
+</style>
+<script>
+(function(){
+"use strict";
+var APP="oyojoho-quiz",UNIT="問",SLABEL="連続学習";
+var ACT_KEY=APP+".activity.v1",DISMISS_KEY=APP+".homeBannerDismissed.v1";
+function day(d){var p=function(n){return String(n).padStart(2,"0");};return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());}
+function load(k,f){try{var v=JSON.parse(localStorage.getItem(k));return v==null?f:v;}catch(e){return f;}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function isEn(){try{return /en/.test(localStorage.getItem("phonicsmaster.lang.v1")||localStorage.getItem("calcmaster.lang")||localStorage.getItem("timetrial.lang")||localStorage.getItem("pp-lang")||"");}catch(e){return false;}}
+function dates(){
+  var set={};
+  (load(ACT_KEY,[])||[]).forEach(function(d){if(d)set[d]=1;});
+  try{(Object.values(typeof srs!=='undefined'?srs:{}).map(v=>v&&v.due?v.due-([1,3,7,14,30][v.box]||1)*86400000:0)).forEach(function(t){if(t){var ms=typeof t==="number"?t:Date.parse(t);if(ms)set[day(new Date(ms))]=1;}});}catch(e){}
+  return set;
+}
+function streak(set){
+  var d=new Date();if(!set[day(d)])d.setDate(d.getDate()-1);
+  var n=0;while(set[day(d)]){n++;d.setDate(d.getDate()-1);}return n;
+}
+function markToday(){var set=dates();set[day(new Date())]=1;save(ACT_KEY,Object.keys(set).sort().slice(-400));render();}
+var bar=document.createElement("div");bar.className="revisitBar";bar.setAttribute("aria-live","polite");
+var banner=document.createElement("div");banner.className="homeBanner";banner.setAttribute("role","region");
+var deferred=null;
+function standalone(){return window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;}
+function renderBanner(){
+  banner.textContent="";
+  if(standalone()||load(DISMISS_KEY,false)){banner.style.display="none";return;}
+  banner.style.display="";
+  var en=isEn();
+  banner.setAttribute("aria-label",en?"Add to home screen":"ホーム画面に追加");
+  var span=document.createElement("span");
+  var ios=/iPad|iPhone|iPod/.test(navigator.userAgent);
+  span.textContent=en?"📱 Add to your home screen to open it like an app — your records stay on this device."
+    :(ios?"📱 ホーム画面に追加するとアプリのように開けます。共有ボタン →「ホーム画面に追加」"
+         :"📱 ホーム画面に追加するとアプリのように開けます。ブラウザのメニュー →「アプリをインストール」または「ホーム画面に追加」");
+  banner.appendChild(span);
+  if(deferred){
+    var b=document.createElement("button");b.type="button";b.textContent=en?"Add":"追加する";
+    b.onclick=function(){deferred.prompt();deferred.userChoice.then(function(c){if(c&&c.outcome==="accepted")save(DISMISS_KEY,true);deferred=null;renderBanner();});};
+    banner.appendChild(b);
+  }
+  var x=document.createElement("button");x.type="button";x.className="homeClose";
+  x.textContent=en?"Later":"あとで";x.setAttribute("aria-label",en?"Dismiss home screen hint":"ホーム画面追加の案内を閉じる");
+  x.onclick=function(){save(DISMISS_KEY,true);renderBanner();};
+  banner.appendChild(x);
+}
+function render(){
+  var en=isEn(),set=dates(),n=streak(set),today=set[day(new Date())];
+  var parts=[];
+  if(n>0)parts.push("🔥 "+(en?"<b>"+n+"-day streak</b>":"<b>"+SLABEL+" "+n+"日</b>")+(today?"":(en?" — study today to keep it":"（今日やると続くよ）")));
+  else parts.push(en?"🔥 Study today to start your streak":"🔥 今日やると"+SLABEL+"1日目");
+  
+  try{
+    var info=(()=>{const vs=Object.values(typeof srs!=='undefined'?srs:{}).map(v=>v&&v.due).filter(Boolean);const now=Date.now();const due=vs.filter(d=>d<=now).length;const fut=vs.filter(d=>d>now).sort((a,b)=>a-b);return{has:vs.length>0,due:due,next:fut.length?fut[0]:null};})();
+    if(info&&info.has){
+      if(info.due>0)parts.push(en?"🔁 <b>"+info.due+" due for review</b>":"🔁 復習どき <b>"+info.due+UNIT+"</b>");
+      else if(info.next){var nd=new Date(info.next);parts.push(en?"🔁 Next review: "+(nd.getMonth()+1)+"/"+nd.getDate():🔁 次の復習は "+(nd.getMonth()+1)+"月"+nd.getDate()+"日");}
+    }
+  }catch(e){}
+
+  bar.innerHTML=parts.join("<span aria-hidden=\"true\">・</span>");
+  renderBanner();
+}
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferred=e;renderBanner();});
+window.addEventListener("appinstalled",function(){save(DISMISS_KEY,true);renderBanner();});
+var anchor=document.querySelector("#accSummary");
+if(anchor){anchor.insertAdjacentElement("afterend",banner);anchor.insertAdjacentElement("afterend",bar);}
+else{document.body.insertBefore(banner,document.body.firstChild);document.body.insertBefore(bar,document.body.firstChild);}
+try{
+  var fn=window["record"];
+  if(typeof fn==="function"&&!fn.__revisitWrapped){
+    var wrapped=function(){var r=fn.apply(this,arguments);markToday();return r;};
+    wrapped.__revisitWrapped=true;window["record"]=wrapped;
+  }
+}catch(e){}
+document.addEventListener("click",function(){setTimeout(render,50);},true);
+render();
+})();
+</script>
+
 </body>
 </html>
