@@ -451,7 +451,7 @@ function render(){
     var info=(()=>{const vs=Object.values(typeof srs!=='undefined'?srs:{}).map(v=>v&&v.due).filter(Boolean);const now=Date.now();const due=vs.filter(d=>d<=now).length;const fut=vs.filter(d=>d>now).sort((a,b)=>a-b);return{has:vs.length>0,due:due,next:fut.length?fut[0]:null};})();
     if(info&&info.has){
       if(info.due>0)parts.push(en?"🔁 <b>"+info.due+" due for review</b>":"🔁 復習どき <b>"+info.due+UNIT+"</b>");
-      else if(info.next){var nd=new Date(info.next);parts.push(en?"🔁 Next review: "+(nd.getMonth()+1)+"/"+nd.getDate():🔁 次の復習は "+(nd.getMonth()+1)+"月"+nd.getDate()+"日");}
+      else if(info.next){var nd=new Date(info.next);parts.push(en?"🔁 Next review: "+(nd.getMonth()+1)+"/"+nd.getDate():"🔁 次の復習は "+(nd.getMonth()+1)+"月"+nd.getDate()+"日");}
     }
   }catch(e){}
 
